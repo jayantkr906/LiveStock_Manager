@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Breeding Record Detail{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="{% url 'breeding_records' %}" class="text-purple-600 hover:text-purple-900 text-sm font-medium">
+        <i class="fas fa-arrow-left mr-1"></i> Back to Breeding Records
+    </a>
+</div>
+
+<div class="bg-white shadow rounded-lg p-6 mb-6">
+    <h1 class="text-2xl font-bold text-gray-900 mb-4">Breeding Record</h1>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+            <h3 class="text-sm font-medium text-gray-500">Mother</h3>
+            <p class="mt-1 text-lg text-gray-900">
+                <a href="{% url 'livestock_detail' record.mother.pk %}" class="text-green-600 hover:text-green-900">
+                    {{ record.mother.tag_number }}{% if record.mother.name %} - {{ record.mother.name }}{% endif %}
+                </a>
+            </p>
+        </div>
+
+        <div>
+            <h3 class="text-sm font-medium text-gray-500">Father</h3>
+            <p class="mt-1 text-lg text-gray-900">
+                <a href="{% url 'livestock_detail' record.father.pk %}" class="text-green-600 hover:text-green-900">
+                    {{ record.father.tag_number }}{% if record.father.name %} - {{ record.father.name }}{% endif %}
+                </a>
+            </p>
+        </div>
+
+        <div>
+            <h3 class="text-sm font-medium text-gray-500">Breeding Date</h3>
+            <p class="mt-1 text-lg text-gray-900">{{ record.breeding_date }}</p>
+        </div>
+
+        <div>
+            <h3 class="text-sm font-medium text-gray-500">Expected Due Date</h3>
+            <p class="mt-1 text-lg text-gray-900">{{ record.expected_due_date|default:"-" }}</p>
+        </div>
+
+        <div>
+            <h3 class="text-sm font-medium text-gray-500">Actual Birth Date</h3>
+            <p class="mt-1 text-lg text-gray-900">{{ record.actual_birth_date|default:"-" }}</p>
+        </div>
+
+        <div>
+            <h3 class="text-sm font-medium text-gray-500">Status</h3>
+            <p class="mt-1">
+                <span class="px-3 py-1 text-sm font-semibold rounded-full 
+                    {% if record.status == 'successful' %}bg-green-100 text-green-800
+                    {% elif record.status == 'in_progress' %}bg-blue-100 text-blue-800
+                    {% elif record.status == 'failed' %}bg-red-100 text-red-800
+                    {% else %}bg-gray-100 text-gray-800{% endif %}">
+                    {{ record.get_status_display }}
+                </span>
+            </p>
+        </div>
+
+        <div>
+            <h3 class="text-sm font-medium text-gray-500">Number of Offspring</h3>
+            <p class="mt-1 text-2xl font-bold text-purple-600">{{ record.number_of_offspring }}</p>
+        </div>
+    </div>
+
+    {% if record.notes %}
+    <div class="mt-6">
+        <h3 class="text-sm font-medium text-gray-500">Notes</h3>
+        <p class="mt-2 text-gray-900 whitespace-pre-wrap">{{ record.notes }}</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="bg-white shadow rounded-lg p-6">
+    <h2 class="text-xl font-semibold text-gray-900 mb-4">
+        <i class="fas fa-baby mr-2 text-purple-600"></i> Offspring
+    </h2>
+
+    {% if offspring %}
+    <div class="space-y-3">
+        {% for child in offspring %}
+        <div class="border rounded-lg p-4">
+            {% if child.livestock %}
+            <p class="font-semibold text-gray-900">
+                <a href="{% url 'livestock_detail' child.livestock.pk %}" class="text-green-600 hover:text-green-900">
+                    {{ child.livestock.tag_number }}{% if child.livestock.name %} - {{ child.livestock.name }}{% endif %}
+                </a>
+            </p>
+            {% endif %}
+            <div class="grid grid-cols-2 gap-4 mt-2">
+                <div>
+                    <span class="text-sm text-gray-600">Birth Weight:</span>
+                    <span class="text-sm font-medium text-gray-900">{% if child.birth_weight %}{{ child.birth_weight }} kg{% else %}-{% endif %}</span>
+                </div>
+                <div>
+                    <span class="text-sm text-gray-600">Health Status:</span>
+                    <span class="text-sm px-2 py-1 rounded-full 
+                        {% if child.health_status == 'healthy' %}bg-green-100 text-green-800
+                        {% elif child.health_status == 'weak' %}bg-yellow-100 text-yellow-800
+                        {% else %}bg-red-100 text-red-800{% endif %}">
+                        {{ child.get_health_status_display }}
+                    </span>
+                </div>
+            </div>
+            {% if child.notes %}
+            <p class="text-sm text-gray-700 mt-2">{{ child.notes }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-gray-500 text-center py-8">No offspring recorded yet</p>
+    {% endif %}
+</div>
+{% endblock %}

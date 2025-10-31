@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Livestock Manager{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">Dashboard</h1>
+    <p class="mt-2 text-gray-600">Welcome to your livestock management system</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+        <div class="p-5">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-horse text-3xl text-green-600"></i>
+                </div>
+                <div class="ml-5 w-0 flex-1">
+                    <dl>
+                        <dt class="text-sm font-medium text-gray-500 truncate">Total Livestock</dt>
+                        <dd class="text-3xl font-bold text-gray-900">{{ total_livestock }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="bg-gray-50 px-5 py-3">
+            <a href="{% url 'livestock_list' %}" class="text-sm font-medium text-green-700 hover:text-green-900">View all <i class="fas fa-arrow-right ml-1"></i></a>
+        </div>
+    </div>
+
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+        <div class="p-5">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-users text-3xl text-blue-600"></i>
+                </div>
+                <div class="ml-5 w-0 flex-1">
+                    <dl>
+                        <dt class="text-sm font-medium text-gray-500 truncate">Active Owners</dt>
+                        <dd class="text-3xl font-bold text-gray-900">{{ total_owners }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="bg-gray-50 px-5 py-3">
+            <a href="{% url 'owner_list' %}" class="text-sm font-medium text-blue-700 hover:text-blue-900">View all <i class="fas fa-arrow-right ml-1"></i></a>
+        </div>
+    </div>
+
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+        <div class="p-5">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-map-marker-alt text-3xl text-purple-600"></i>
+                </div>
+                <div class="ml-5 w-0 flex-1">
+                    <dl>
+                        <dt class="text-sm font-medium text-gray-500 truncate">Locations</dt>
+                        <dd class="text-3xl font-bold text-gray-900">{{ total_locations }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="bg-gray-50 px-5 py-3">
+            <a href="/admin/owners/location/" class="text-sm font-medium text-purple-700 hover:text-purple-900">Manage <i class="fas fa-arrow-right ml-1"></i></a>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="bg-white shadow rounded-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">
+            <i class="fas fa-chart-pie mr-2 text-green-600"></i>
+            Livestock by Type
+        </h2>
+        <div class="space-y-3">
+            {% for item in livestock_by_type %}
+            <div class="flex items-center justify-between">
+                <span class="text-gray-700 capitalize">{{ item.animal_type }}</span>
+                <span class="text-2xl font-bold text-green-600">{{ item.count }}</span>
+            </div>
+            {% empty %}
+            <p class="text-gray-500">No livestock records yet</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="bg-white shadow rounded-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">
+            <i class="fas fa-syringe mr-2 text-blue-600"></i>
+            Upcoming Vaccinations
+        </h2>
+        <div class="space-y-3">
+            {% for vaccination in upcoming_vaccinations %}
+            <div class="border-l-4 border-blue-500 pl-4 py-2">
+                <p class="font-semibold text-gray-900">{{ vaccination.livestock.tag_number }} - {{ vaccination.vaccine_name }}</p>
+                <p class="text-sm text-gray-600">Due: {{ vaccination.next_due_date }}</p>
+            </div>
+            {% empty %}
+            <p class="text-gray-500">No upcoming vaccinations</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white shadow rounded-lg p-6">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-semibold text-gray-900">
+                <i class="fas fa-clock mr-2 text-green-600"></i>
+                Recent Livestock
+            </h2>
+            <a href="{% url 'livestock_create' %}" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+                <i class="fas fa-plus mr-1"></i> Add New
+            </a>
+        </div>
+        <div class="space-y-3">
+            {% for animal in recent_livestock %}
+            <a href="{% url 'livestock_detail' animal.pk %}" class="block border rounded-lg p-3 hover:bg-gray-50 transition">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="font-semibold text-gray-900">{{ animal.tag_number }}{% if animal.name %} - {{ animal.name }}{% endif %}</p>
+                        <p class="text-sm text-gray-600">{{ animal.get_animal_type_display }} • {{ animal.current_owner.full_name }}</p>
+                    </div>
+                    <span class="text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full">{{ animal.get_status_display }}</span>
+                </div>
+            </a>
+            {% empty %}
+            <p class="text-gray-500">No livestock records yet</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="bg-white shadow rounded-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">
+            <i class="fas fa-heartbeat mr-2 text-red-600"></i>
+            Recent Health Records
+        </h2>
+        <div class="space-y-3">
+            {% for record in recent_health_records %}
+            <div class="border-l-4 border-red-500 pl-4 py-2">
+                <p class="font-semibold text-gray-900">{{ record.livestock.tag_number }} - {{ record.get_record_type_display }}</p>
+                <p class="text-sm text-gray-600">{{ record.date }} {% if record.veterinarian %}• Dr. {{ record.veterinarian }}{% endif %}</p>
+            </div>
+            {% empty %}
+            <p class="text-gray-500">No health records yet</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

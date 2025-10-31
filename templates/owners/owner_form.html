@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Edit{% else %}Add{% endif %} Owner - Livestock Manager{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="{% if is_edit %}{% url 'owner_detail' owner.pk %}{% else %}{% url 'owner_list' %}{% endif %}" class="text-blue-600 hover:text-blue-900 text-sm font-medium">
+        <i class="fas fa-arrow-left mr-1"></i> Back
+    </a>
+</div>
+
+<div class="bg-white shadow rounded-lg p-8">
+    <h1 class="text-2xl font-bold text-gray-900 mb-6">{% if is_edit %}Edit Owner{% else %}Add New Owner{% endif %}</h1>
+
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label for="first_name" class="block text-sm font-medium text-gray-700">First Name *</label>
+                <input type="text" name="first_name" id="first_name" required
+                       value="{% if is_edit %}{{ owner.first_name }}{% endif %}"
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <div>
+                <label for="last_name" class="block text-sm font-medium text-gray-700">Last Name *</label>
+                <input type="text" name="last_name" id="last_name" required
+                       value="{% if is_edit %}{{ owner.last_name }}{% endif %}"
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <div>
+                <label for="email" class="block text-sm font-medium text-gray-700">Email *</label>
+                <input type="email" name="email" id="email" required
+                       value="{% if is_edit %}{{ owner.email }}{% endif %}"
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <div>
+                <label for="phone" class="block text-sm font-medium text-gray-700">Phone</label>
+                <input type="tel" name="phone" id="phone"
+                       value="{% if is_edit %}{{ owner.phone }}{% endif %}"
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <div class="md:col-span-2">
+                <label for="address" class="block text-sm font-medium text-gray-700">Address</label>
+                <textarea name="address" id="address" rows="2"
+                          class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">{% if is_edit %}{{ owner.address }}{% endif %}</textarea>
+            </div>
+
+            <div>
+                <label for="city" class="block text-sm font-medium text-gray-700">City</label>
+                <input type="text" name="city" id="city"
+                       value="{% if is_edit %}{{ owner.city }}{% endif %}"
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <div>
+                <label for="state" class="block text-sm font-medium text-gray-700">State</label>
+                <input type="text" name="state" id="state"
+                       value="{% if is_edit %}{{ owner.state }}{% endif %}"
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <div>
+                <label for="zip_code" class="block text-sm font-medium text-gray-700">ZIP Code</label>
+                <input type="text" name="zip_code" id="zip_code"
+                       value="{% if is_edit %}{{ owner.zip_code }}{% endif %}"
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <div>
+                <label for="country" class="block text-sm font-medium text-gray-700">Country</label>
+                <input type="text" name="country" id="country"
+                       value="{% if is_edit %}{{ owner.country }}{% else %}USA{% endif %}"
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+            </div>
+        </div>
+
+        <div>
+            <label for="notes" class="block text-sm font-medium text-gray-700">Notes</label>
+            <textarea name="notes" id="notes" rows="4"
+                      class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">{% if is_edit %}{{ owner.notes }}{% endif %}</textarea>
+        </div>
+
+        <div class="flex justify-end space-x-3">
+            <a href="{% if is_edit %}{% url 'owner_detail' owner.pk %}{% else %}{% url 'owner_list' %}{% endif %}"
+               class="px-6 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
+                Cancel
+            </a>
+            <button type="submit"
+                    class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-sm font-medium">
+                <i class="fas fa-save mr-2"></i> {% if is_edit %}Update{% else %}Create{% endif %} Owner
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

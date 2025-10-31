@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ livestock.tag_number }} - Livestock Manager{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="{% url 'livestock_list' %}" class="text-green-600 hover:text-green-900 text-sm font-medium">
+        <i class="fas fa-arrow-left mr-1"></i> Back to Livestock List
+    </a>
+</div>
+
+<div class="bg-white shadow rounded-lg p-6 mb-6">
+    <div class="flex justify-between items-start mb-6">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">{{ livestock.tag_number }}</h1>
+            {% if livestock.name %}<p class="text-xl text-gray-600 mt-1">{{ livestock.name }}</p>{% endif %}
+        </div>
+        <div class="flex space-x-2">
+            <a href="{% url 'livestock_edit' livestock.pk %}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+                <i class="fas fa-edit mr-1"></i> Edit
+            </a>
+            <a href="{% url 'livestock_delete' livestock.pk %}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+                <i class="fas fa-trash mr-1"></i> Delete
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div>
+            <h3 class="text-sm font-medium text-gray-500">Animal Type</h3>
+            <p class="mt-1 text-lg text-gray-900">{{ livestock.get_animal_type_display }}</p>
+        </div>
+        <div>
+            <h3 class="text-sm font-medium text-gray-500">Breed</h3>
+            <p class="mt-1 text-lg text-gray-900">{{ livestock.breed|default:"-" }}</p>
+        </div>
+        <div>
+            <h3 class="text-sm font-medium text-gray-500">Gender</h3>
+            <p class="mt-1 text-lg text-gray-900 capitalize">{{ livestock.get_gender_display }}</p>
+        </div>
+        <div>
+            <h3 class="text-sm font-medium text-gray-500">Date of Birth</h3>
+            <p class="mt-1 text-lg text-gray-900">{{ livestock.date_of_birth }}</p>
+        </div>
+        <div>
+            <h3 class="text-sm font-medium text-gray-500">Age</h3>
+            <p class="mt-1 text-lg text-gray-900">{{ livestock.age_display }}</p>
+        </div>
+        <div>
+            <h3 class="text-sm font-medium text-gray-500">Color</h3>
+            <p class="mt-1 text-lg text-gray-900">{{ livestock.color|default:"-" }}</p>
+        </div>
+        <div>
+            <h3 class="text-sm font-medium text-gray-500">Weight</h3>
+            <p class="mt-1 text-lg text-gray-900">{% if livestock.weight %}{{ livestock.weight }} kg{% else %}-{% endif %}</p>
+        </div>
+        <div>
+            <h3 class="text-sm font-medium text-gray-500">Status</h3>
+            <p class="mt-1">
+                <span class="px-3 py-1 text-sm font-semibold rounded-full 
+                    {% if livestock.status == 'alive' %}bg-green-100 text-green-800
+                    {% elif livestock.status == 'sold' %}bg-blue-100 text-blue-800
+                    {% elif livestock.status == 'deceased' %}bg-red-100 text-red-800
+                    {% else %}bg-gray-100 text-gray-800{% endif %}">
+                    {{ livestock.get_status_display }}
+                </span>
+            </p>
+        </div>
+        <div>
+            <h3 class="text-sm font-medium text-gray-500">Current Owner</h3>
+            <p class="mt-1 text-lg text-gray-900">
+                <a href="{% url 'owner_detail' livestock.current_owner.pk %}" class="text-green-600 hover:text-green-900">
+                    {{ livestock.current_owner.full_name }}
+                </a>
+            </p>
+        </div>
+        {% if livestock.location %}
+        <div>
+            <h3 class="text-sm font-medium text-gray-500">Location</h3>
+            <p class="mt-1 text-lg text-gray-900">{{ livestock.location.name }}</p>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if livestock.notes %}
+    <div class="mt-6">
+        <h3 class="text-sm font-medium text-gray-500">Notes</h3>
+        <p class="mt-2 text-gray-900 whitespace-pre-wrap">{{ livestock.notes }}</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white shadow rounded-lg p-6">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-semibold text-gray-900">
+                <i class="fas fa-heartbeat mr-2 text-red-600"></i> Health Records
+            </h2>
+            <a href="{% url 'health_record_create' livestock.pk %}" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-md text-sm font-medium">
+                <i class="fas fa-plus mr-1"></i> Add
+            </a>
+        </div>
+        <div class="space-y-3">
+            {% for record in health_records %}
+            <div class="border-l-4 border-red-500 pl-4 py-2">
+                <p class="font-semibold text-gray-900">{{ record.get_record_type_display }}</p>
+                <p class="text-sm text-gray-600">{{ record.date }}{% if record.veterinarian %} • Dr. {{ record.veterinarian }}{% endif %}</p>
+                {% if record.diagnosis %}<p class="text-sm text-gray-700 mt-1">{{ record.diagnosis }}</p>{% endif %}
+            </div>
+            {% empty %}
+            <p class="text-gray-500">No health records</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="bg-white shadow rounded-lg p-6">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-semibold text-gray-900">
+                <i class="fas fa-syringe mr-2 text-blue-600"></i> Vaccinations
+            </h2>
+            <a href="{% url 'vaccination_create' livestock.pk %}" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-md text-sm font-medium">
+                <i class="fas fa-plus mr-1"></i> Add
+            </a>
+        </div>
+        <div class="space-y-3">
+            {% for vaccination in vaccinations %}
+            <div class="border-l-4 border-blue-500 pl-4 py-2">
+                <p class="font-semibold text-gray-900">{{ vaccination.vaccine_name }}</p>
+                <p class="text-sm text-gray-600">Administered: {{ vaccination.date_administered }}</p>
+                {% if vaccination.next_due_date %}<p class="text-sm text-gray-600">Next due: {{ vaccination.next_due_date }}</p>{% endif %}
+            </div>
+            {% empty %}
+            <p class="text-gray-500">No vaccination records</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="bg-white shadow rounded-lg p-6">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-semibold text-gray-900">
+                <i class="fas fa-weight mr-2 text-purple-600"></i> Weight Records
+            </h2>
+            <a href="{% url 'weight_record_create' livestock.pk %}" class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded-md text-sm font-medium">
+                <i class="fas fa-plus mr-1"></i> Add
+            </a>
+        </div>
+        <div class="space-y-3">
+            {% for weight in weight_records %}
+            <div class="flex justify-between items-center border-b border-gray-200 pb-2">
+                <span class="text-gray-700">{{ weight.date }}</span>
+                <span class="text-lg font-semibold text-purple-600">{{ weight.weight }} kg</span>
+            </div>
+            {% empty %}
+            <p class="text-gray-500">No weight records</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="bg-white shadow rounded-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">
+            <i class="fas fa-history mr-2 text-gray-600"></i> Ownership History
+        </h2>
+        <div class="space-y-3">
+            {% for record in ownership_history %}
+            <div class="border-l-4 border-gray-500 pl-4 py-2">
+                <p class="font-semibold text-gray-900">{{ record.owner.full_name }}</p>
+                <p class="text-sm text-gray-600">{{ record.start_date }} - {% if record.end_date %}{{ record.end_date }}{% else %}Present{% endif %}</p>
+                <p class="text-sm text-gray-700">{{ record.get_transfer_reason_display }}</p>
+            </div>
+            {% empty %}
+            <p class="text-gray-500">No ownership history</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

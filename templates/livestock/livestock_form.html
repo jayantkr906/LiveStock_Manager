@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Edit{% else %}Add{% endif %} Livestock - Livestock Manager{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="{% if is_edit %}{% url 'livestock_detail' livestock.pk %}{% else %}{% url 'livestock_list' %}{% endif %}" class="text-green-600 hover:text-green-900 text-sm font-medium">
+        <i class="fas fa-arrow-left mr-1"></i> Back
+    </a>
+</div>
+
+<div class="bg-white shadow rounded-lg p-8">
+    <h1 class="text-2xl font-bold text-gray-900 mb-6">{% if is_edit %}Edit Livestock{% else %}Add New Livestock{% endif %}</h1>
+
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label for="tag_number" class="block text-sm font-medium text-gray-700">Tag Number *</label>
+                <input type="text" name="tag_number" id="tag_number" required
+                       value="{% if is_edit %}{{ livestock.tag_number }}{% endif %}"
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500">
+            </div>
+
+            <div>
+                <label for="name" class="block text-sm font-medium text-gray-700">Name (Optional)</label>
+                <input type="text" name="name" id="name"
+                       value="{% if is_edit %}{{ livestock.name }}{% endif %}"
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500">
+            </div>
+
+            <div>
+                <label for="animal_type" class="block text-sm font-medium text-gray-700">Animal Type *</label>
+                <select name="animal_type" id="animal_type" required
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500">
+                    <option value="">Select Type</option>
+                    {% for value, label in animal_types %}
+                    <option value="{{ value }}" {% if is_edit and livestock.animal_type == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="breed" class="block text-sm font-medium text-gray-700">Breed</label>
+                <input type="text" name="breed" id="breed"
+                       value="{% if is_edit %}{{ livestock.breed }}{% endif %}"
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500">
+            </div>
+
+            <div>
+                <label for="gender" class="block text-sm font-medium text-gray-700">Gender *</label>
+                <select name="gender" id="gender" required
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500">
+                    <option value="">Select Gender</option>
+                    {% for value, label in gender_choices %}
+                    <option value="{{ value }}" {% if is_edit and livestock.gender == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="date_of_birth" class="block text-sm font-medium text-gray-700">Date of Birth *</label>
+                <input type="date" name="date_of_birth" id="date_of_birth" required
+                       value="{% if is_edit %}{{ livestock.date_of_birth|date:'Y-m-d' }}{% endif %}"
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500">
+            </div>
+
+            <div>
+                <label for="color" class="block text-sm font-medium text-gray-700">Color</label>
+                <input type="text" name="color" id="color"
+                       value="{% if is_edit %}{{ livestock.color }}{% endif %}"
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500">
+            </div>
+
+            <div>
+                <label for="weight" class="block text-sm font-medium text-gray-700">Weight (kg)</label>
+                <input type="number" step="0.01" name="weight" id="weight"
+                       value="{% if is_edit and livestock.weight %}{{ livestock.weight }}{% endif %}"
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500">
+            </div>
+
+            <div>
+                <label for="current_owner" class="block text-sm font-medium text-gray-700">Current Owner *</label>
+                <select name="current_owner" id="current_owner" required
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500">
+                    <option value="">Select Owner</option>
+                    {% for owner in owners %}
+                    <option value="{{ owner.pk }}" {% if is_edit and livestock.current_owner.pk == owner.pk %}selected{% endif %}>
+                        {{ owner.full_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="location" class="block text-sm font-medium text-gray-700">Location</label>
+                <select name="location" id="location"
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500">
+                    <option value="">Select Location</option>
+                    {% for loc in locations %}
+                    <option value="{{ loc.pk }}" {% if is_edit and livestock.location and livestock.location.pk == loc.pk %}selected{% endif %}>
+                        {{ loc.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="status" class="block text-sm font-medium text-gray-700">Status *</label>
+                <select name="status" id="status" required
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500">
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if is_edit and livestock.status == value %}selected{% elif not is_edit and value == 'alive' %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div>
+            <label for="notes" class="block text-sm font-medium text-gray-700">Notes</label>
+            <textarea name="notes" id="notes" rows="4"
+                      class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500">{% if is_edit %}{{ livestock.notes }}{% endif %}</textarea>
+        </div>
+
+        <div class="flex justify-end space-x-3">
+            <a href="{% if is_edit %}{% url 'livestock_detail' livestock.pk %}{% else %}{% url 'livestock_list' %}{% endif %}"
+               class="px-6 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
+                Cancel
+            </a>
+            <button type="submit"
+                    class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-md text-sm font-medium">
+                <i class="fas fa-save mr-2"></i> {% if is_edit %}Update{% else %}Create{% endif %} Livestock
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
